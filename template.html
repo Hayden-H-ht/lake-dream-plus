@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="color-scheme" content="dark">
+<title>云汀四时 · 山水新境</title>
+<style>
+:root{--ivory:#fff9e9;--pale:#e3e9e4;--line:#e4eade61;--jade:#102c38;--gutter:clamp(18px,3.05vw,58px);--serif:"STKaiti","KaiTi","Kaiti SC","STSong","Songti SC","SimSun",serif}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body,html{margin:0;width:100%;height:100%;overflow:hidden;overscroll-behavior:none}
+body{font-family:var(--serif);color:var(--ivory);background:radial-gradient(ellipse at 58% 14%,#688eab,#28465d 62%,#102434);user-select:none}
+#lake{width:100%;height:100%;touch-action:none;display:block;outline:none;cursor:grab;opacity:0;transition:opacity .81s ease}
+#lake:active{cursor:grabbing}
+#lake.over{cursor:pointer}
+.ready #lake{opacity:1}
+button{user-select:none;appearance:none;color:inherit;font:inherit;padding:0;border:none;background:none;outline:none;cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;transition:color .3s,background-color .3s,border-color .3s,opacity .3s}
+button:focus-visible,summary:focus-visible{outline:2px solid #f7e5b8;outline-offset:5px}
+button:active{transform:scale(.96)}
+svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.45;stroke-linejoin:round;stroke-linecap:round;display:block;flex-shrink:0}
+button svg{pointer-events:none}
+#veil, #front{position:fixed;inset:0;pointer-events:none;transition:opacity .8s;opacity:0;z-index:2}
+#veil{background:linear-gradient(to bottom,#0c223137 0%,transparent 18%,transparent 73%,#061b284c 100%)}
+.ready:not(.still):not(.clean) #veil,.ready:not(.still):not(.clean) #front,.ready #front:focus-within{opacity:1}
+#front button{pointer-events:auto}
+.still #front:not(:focus-within) button,.clean #front:not(:focus-within) button{pointer-events:none}
+header,footer{position:absolute;left:max(env(safe-area-inset-left),var(--gutter));right:max(env(safe-area-inset-right),var(--gutter));display:flex;align-items:center;justify-content:space-between}
+header{top:calc(env(safe-area-inset-top,0px) + clamp(19px,4.4vh,48px))}
+.brand{display:flex;align-items:center;gap:7px;text-shadow:0 2px 10px #081a3070}
+h1{font-size:clamp(24px,2.3vw,36px);font-weight:400;letter-spacing:.145em;margin:0;line-height:1.2}
+.seal{color:#fee6c6;font-size:10.5px;line-height:13px;letter-spacing:1px;padding:2px 1px;writing-mode:vertical-rl;border:1px solid #f1b38eab;background:#a93728ba;border-radius:3px 2px 4px 1px;box-shadow:inset 0 0 0 1px #942f2766;transform:rotate(3deg);text-shadow:none}
+.tools{display:flex;align-items:center;gap:clamp(4px,1.1vw,18px)}
+.round,.label,.seasons{background:#0d273650;border:1px solid var(--line);box-shadow:inset 0 1px 8px #e1ffff06,0 4px 15px #0a192512;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.round{width:40px;height:40px;border-radius:50%}
+.round:hover,.label:hover{background:#254253b0;border-color:#fffbe4ad}
+#audio[aria-pressed=true] .off,#audio[aria-pressed=false] .on,.playing .playGlyph,body:not(.playing) .pauseGlyph,body:not(:fullscreen) .collapse,:fullscreen .expand{display:none}
+#audio[aria-pressed=true]{color:#ffedbe;border-color:#f4d69999}
+footer{bottom:calc(env(safe-area-inset-bottom,0px) + clamp(20px,4.4vh,50px))}
+.label{height:42px;gap:10px;padding:0 18px;border-radius:30px;font-size:15.5px;letter-spacing:.107em;color:#fff9ec}
+.label svg{width:18px;height:18px}
+.seasons{position:absolute;left:50%;transform:translateX(-50%);border-radius:44px;padding:4px 8px;display:flex;align-items:center;gap:5px;background:#0b263889}
+.seasons i{display:block;width:3px;height:3px;border-radius:50%;background:#fffce978}
+.seasons button{width:43px;height:42px;position:relative;font-size:20px;isolation:isolate;color:#f4f2e5eb;text-shadow:0 1px 4px #042438}
+.seasons button:hover{color:#ffe4a4}
+.seasons button svg{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .58s;stroke:none;z-index:-1;transform:rotate(-14deg)}
+.seasons button[aria-pressed=true]{color:#1f3640;text-shadow:none}
+.seasons button[aria-pressed=true] svg{opacity:1}
+#instruction{position:absolute;left:50%;bottom:calc(100% + 17px);width:max-content;max-width:94vw;transform:translateX(-50%);font:14px/1.5 var(--serif);letter-spacing:.159em;color:#f4f1e1dc;text-shadow:0 1px 5px #04161f,0 0 9px #02161c71;transition:opacity .49s}
+#instruction.gone{opacity:0}
+#notice{position:fixed;bottom:max(18%,110px);left:50%;max-width:90vw;transform:translate(-50%,9px);opacity:0;transition:opacity .285s,transform .285s;z-index:5;color:#fff5dc;font-size:16px;letter-spacing:.143em;pointer-events:none;background:#102c3aac;backdrop-filter:blur(12px);padding:9px 20px 10px;border-radius:22px;white-space:nowrap;text-shadow:0 2px 4px #11293249}
+#notice.show{transform:translate(-50%,0);opacity:1}
+#guide{position:fixed;inset:0;margin:auto;padding:30px 32px 26px;width:min(414px,92vw);max-height:90dvh;background:#102e3beF;backdrop-filter:blur(22px);border:1px solid #f5e4bb69;color:var(--ivory);box-shadow:0 25px 80px #081b2d63;border-radius:20px;overscroll-behavior:contain}
+#guide::backdrop{background:#061b2863;backdrop-filter:blur(4px)}
+#guide h2{margin:0;font-size:25px;letter-spacing:.16em;font-weight:400}
+#guide .round{position:absolute;top:22px;right:24px;width:34px;height:34px}
+#guide dl{display:grid;grid-template-columns:auto 1fr;gap:14px 20px;margin:23px 0 19px;line-height:1.65;font-size:15px}
+#guide dt{color:#eed9a5;letter-spacing:.084em}
+#guide dd{margin:0;color:#f8f3e4}
+#guide p{margin:0;padding-top:17px;border-top:1px solid #fbecb63a;line-height:1.8;color:#cddfdc;font-size:13px;letter-spacing:.025em}
+#splash{position:fixed;inset:0;display:grid;place-content:center;pointer-events:none;text-align:center;transition:opacity .65s;background:linear-gradient(155deg,#485f6aab,#1a384d 76%);z-index:4}
+.ready #splash{opacity:0}
+#splash .logo{margin:0 auto 17px;display:block;width:80px;height:60px;stroke:#ffe6b3}
+#splash h2{font-size:28px;letter-spacing:9px;margin:0 0 13px 9px;font-weight:normal}
+#splash p{font-size:14px;letter-spacing:.22em;max-width:min(410px,82vw);line-height:1.85;margin:0 auto;color:#efe5cc}
+#splash .ray{margin:24px auto;height:1px;background:linear-gradient(90deg,transparent,#f0d39c,transparent);width:106px;animation:breathe 1.5s ease-in-out infinite alternate}
+@keyframes breathe{from{opacity:.3;transform:scaleX(.57)}to{opacity:1;transform:scaleX(1.1)}}
+#again{margin:15px auto;pointer-events:auto}
+[hidden]{display:none!important}
+@media(max-width:690px){
+ :root{--gutter:16px}
+ .tools{gap:7px}
+ .round{width:35px;height:35px}
+ svg{width:18px;height:18px}
+ .brand{gap:3px}h1{font-size:22px;letter-spacing:.119em}.seal{font-size:9px}
+ .label{width:39px;height:39px;padding:0;gap:0}
+ .label span{display:none}
+ .seasons{gap:3px;padding:3px 5px}
+ .seasons button{width:38px;height:38px}
+ #instruction{font-size:13px;letter-spacing:.055em}
+ #guide{padding:26px 23px 20px}
+ #guide dl{gap:10px 16px;font-size:14px}
+}
+@media(max-width:363px){#photo{display:none}.seasons button{width:34px;height:34px}}
+@media(max-height:490px){
+ :root{--gutter:20px}
+ .round,.label{height:33px}.round{width:33px}
+ .seasons{padding:2px 4px}.seasons button{height:33px;width:34px;font-size:17px}
+ .brand h1{font-size:22px}.tools svg{width:16px;height:16px}
+ #instruction{display:none}header{top:12px}footer{bottom:12px}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.symbols{position:absolute;width:0;height:0;overflow:hidden}
+#night[aria-pressed=true] .moon,#night[aria-pressed=false] .sun{display:none}
+#night[aria-pressed=true],#map[aria-expanded=true]{color:#ffedb8;border-color:#ffdd968c;background:#142838a3}
+#lake.carrying{cursor:grabbing}
+.footSide{display:flex;gap:clamp(6px,1vw,15px);align-items:center}
+#seasonAction{background:#34241058;color:#ffedc1;border-color:#ffde9c96}
+#seasonAction:hover{background:#62401b85}
+#atlas{position:absolute;z-index:5;left:max(env(safe-area-inset-left),var(--gutter));bottom:calc(env(safe-area-inset-bottom,0px) + clamp(20px,4.4vh,50px) + 63px);width:min(343px,92vw);max-height:calc(92dvh - 83px);overflow-y:auto;padding:21px 23px 13px;border:1px solid #d6e8cc55;border-radius:18px;color:#f8f1d9;background:linear-gradient(147deg,#143a42f2,#0b2436ec);box-shadow:0 17px 60px #06172452,inset 0 1px 1px #e7fbf217;backdrop-filter:blur(22px);pointer-events:auto}
+.mapHead,.mapFoot{display:flex;align-items:center;justify-content:space-between}
+#atlas h2{font-size:23px;letter-spacing:.185em;font-weight:400;margin:0}
+#atlas p{font-size:13px;margin:.5em 0 1.12em;color:#d8e9ddba;letter-spacing:.103em}
+#closeMap{border-radius:50%;width:30px;height:30px;color:#e7efe6b3}
+.mapGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
+.mapGrid button{font-size:14px;letter-spacing:.039em;border-radius:9px;min-height:73px;flex-direction:column;gap:5px;border:1px solid #f0eace10;background:#b6dfd609}
+.mapGrid button:hover,#closeMap:hover{background:#e8c78324;border-color:#f3e4bc72}
+.mapGrid svg{width:30px;height:30px;stroke-width:1.24;color:#f0d9a5}
+.mapFoot{padding:13px 3px 1px;margin-top:15px;border-top:1px solid #d5eddd38}
+.mapFoot button{flex:1;height:34px;color:#f6e6c3;font-size:14px;letter-spacing:.09em}
+.mapFoot button:hover{color:#ffa55f}
+.playRow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:10px 0 5px}
+.playRow button{min-height:37px;color:#ffe0a1;border:1px solid #f6d5924a;border-radius:10px;font-size:14px;letter-spacing:.07em;background:#f0ca6e09}
+.playRow button:hover{background:#f0ca6e26}
+#finish{position:fixed;bottom:calc(env(safe-area-inset-bottom,0px) + 99px);left:50%;transform:translateX(-50%);z-index:3;background:#17394ce0;min-width:158px}
+#lake.drawing{cursor:crosshair}
+#notice{white-space:normal;text-align:center;width:max-content;line-height:1.5}
+@media(max-width:690px){#finish span{display:inline}#notice{font-size:14px}}
+.mapFoot i{height:13px;width:1px;background:#c6d6c553}
+#tooltip{position:fixed;padding:6px 11px;color:#faf3d9;background:#0c2535ac;border:1px solid #f5e4c448;border-radius:8px;white-space:nowrap;font-size:14px;letter-spacing:.09em;pointer-events:none;z-index:6;backdrop-filter:blur(10px)}
+#front:has(#atlas:not([hidden])) #instruction{opacity:0}
+#notice{font-size:clamp(13px,1.23vw,16px);white-space:normal;width:max-content;text-align:center;overflow-wrap:anywhere}
+#guide{width:min(486px,92vw)}
+#guide dl{gap:12px 16px}
+@media(max-width:831px){
+ .label{width:40px;height:40px;padding:0;gap:0}
+ .label span{display:none}
+}
+@media(max-width:580px){
+ .brand h1{font-size:20px}
+ .tools{gap:5px}.round{width:33px;height:33px}.seal{line-height:10px}
+ #front footer{bottom:calc(env(safe-area-inset-bottom,0px) + 16px)}
+ #atlas{bottom:calc(env(safe-area-inset-bottom,0px) + 116px);max-height:calc(95dvh - 124px)}
+ .footSide{gap:5px}
+ .footSide .label{height:35px;width:35px}
+ .footSide #seasonAction{position:absolute;top:-53px;right:0;width:auto;gap:6px;padding:0 13px}
+ .footSide #seasonAction span{display:inline-block;font-size:14px}
+ .footSide #map{position:absolute;top:-53px;left:0;width:auto;gap:6px;padding:0 13px}
+ .footSide #map span{display:inline-block;font-size:14px}
+ #instruction{bottom:calc(100% + 66px);max-width:88vw;text-align:center}
+ #notice{bottom:calc(163px + env(safe-area-inset-bottom,0px))}
+}
+@media(max-width:348px){:root{--gutter:11px}.tools{gap:3px}.brand h1{font-size:18px}}
+@media(max-height:490px){.footSide .label{width:34px;height:34px}.mapGrid button{min-height:55px;font-size:13px}.mapGrid svg{width:24px;height:24px}#atlas{padding:12px 17px 9px}#atlas p{margin:.15em 0 .6em}.mapFoot{padding-top:4px;margin-top:6px}}
+#weather .clearSky,#weather[data-mode="2"] .rainDrop{display:none}
+#weather[data-mode="2"] .clearSky{display:block}
+#weather[aria-pressed="true"]{color:#c4ecff;background:#29587caa;border-color:#c8eeffe8}
+@media(max-width:396px){#wide{display:none}}
+@media(max-width:695px) and (min-width:581px){.tools{gap:4px}}
+@media(pointer:coarse){
+ .ready.still:not(.clean) #front{opacity:1}
+ .still:not(.clean) #front:not(:focus-within) button{pointer-events:auto}
+ .ready.still:not(.clean) #veil{opacity:.8}
+}
+@media(max-width:370px){.tools{gap:3px}.tools .round{width:31px;height:31px}}
+@media(max-height:600px){.mapGrid button{min-height:52px}.mapGrid svg{width:23px;height:23px}}
+</style>
+</head>
+<body>
+<svg class="symbols" aria-hidden="true" width="0" height="0" xmlns="http://www.w3.org/2000/svg">
+ <defs>
+  <g id="seasonIcon0"><path d="M12 17Q3 18 2 9q6 0 10 8 4-8 10-8-1 9-10 8ZM12 11Q8 8 12 3q4 5 0 8ZM4 20h16"/></g>
+  <g id="seasonIcon1"><path d="M12 11C3-2-2 7 7 13c-6 3 1 12 5 2 4 10 11 1 5-2 9-6 4-15-5-2Zm0 0v5m0-5 3-8m-3 8L9 3"/></g>
+  <g id="seasonIcon2"><path d="M12 9C0 3-1 20 10 21c14 2 15-17 2-12Zm0 0q1-5 5-7M4 3q7-1 8 5-6 1-8-5Zm4 8q4-2 8 0"/></g>
+  <g id="seasonIcon3"><path d="M12 2v20M3.34 7 20.66 17M20.66 7 3.34 17M9 4l3 3 3-3M9 20l3-3 3 3M3 10l4-1-1-4m12 14-1-4 4-1M18 5l-1 4 4 1M6 19l1-4-4-1"/></g>
+ </defs>
+</svg>
+<canvas id="lake" tabindex="0" aria-label="云汀四时，湖心岛三维交互画面。使用方向键旋转，数字键一至四切换季节，问号键查看玩法。"></canvas>
+<div id="veil"></div>
+<div id="front">
+<header>
+ <div class="brand"><h1>云汀四时</h1><span class="seal">新境</span></div>
+ <nav class="tools" aria-label="场景工具">
+  <button class="round" id="weather" aria-label="切换天气" aria-pressed="false" title="切换天气 T"><svg viewBox="0 0 24 24"><path d="M6.2 15a4.6 4.6 0 1 1 1.2-9 6.12 6.12 0 0 1 11.34 2.65 3.37 3.37 0 0 1-.43 6.68H17"/><path class="rainDrop" d="m9.5 13.5-1 2M15 13.4l-1 2m-3 3-1 2m5.4-2-1 2M6 18.6l-1 2"/><path class="clearSky" d="M7.7 15H17"/></svg></button>
+  <button class="round" id="night" aria-label="切换昼夜" aria-pressed="false" title="昼夜 N"><svg viewBox="0 0 24 24"><path class="moon" d="M20.8 14.7A9.2 9.2 0 0 1 9.5 3.1 9.3 9.3 0 1 0 20.8 14.7ZM17 3.5v5M14.5 6h5"/><g class="sun"><circle cx="12" cy="12" r="4.3"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19m0-14-1.5 1.5m-11 11L5 19"/></g></svg></button>
+  <button id="audio" class="round" aria-label="开启声音" aria-pressed="false" title="声音 M"><svg viewBox="0 0 24 24"><path d="M3 9h3l5-4v14l-5-4H3z"/><path class="on" d="M15 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/><path class="off" d="m16 10 5 5m0-5-5 5"/></svg></button>
+  <button id="photo" class="round" aria-label="保存当前画面" title="保存无界面图片 P"><svg viewBox="0 0 24 24"><path d="M3.7 7h3.6L9 4.5h6L16.7 7h3.6c1 0 1.7.6 1.7 1.7V18a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8.7C2 7.6 2.7 7 3.7 7Z"/><circle cx="12" cy="13" r="4.1"/></svg></button>
+  <button id="wide" class="round" aria-label="全屏" title="全屏 F"><svg viewBox="0 0 24 24"><path class="expand" d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/><path class="collapse" d="M9 4v5H4m16 0h-5V4m0 16v-5h5M4 15h5v5"/></svg></button>
+  <button id="help" class="round" aria-label="查看玩法" title="查看玩法 ?"><svg viewBox="0 0 24 24"><path d="M8 8a4 4 0 1 1 6.4 3.2c-2.3 1.4-2.4 1.7-2.4 3.2M12 18v.3" stroke-width="1.8"/></svg></button>
+ </nav>
+</header>
+<aside id="atlas" hidden aria-labelledby="atlasTitle">
+  <div class="mapHead"><h2 id="atlasTitle">游园图</h2><button id="closeMap" aria-label="收起游园图"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
+  <p>选一处近看，点景物互动</p>
+  <div class="mapGrid">
+   <button data-view="tower"><svg viewBox="0 0 32 32"><path d="M16 1v4M6 7Q10 10 16 4Q22 10 26 7l-3 4H9ZM10 11v3l-5-1 4 4h14l4-4-5 1v-3M9 17v3l-5-1 4 4h16l4-4-5 1v-3M10 23v5m12 0v-5M6 29h20m-13-1v-5m6 0v5"/></svg>栖霞塔</button>
+   <button data-view="bridge"><svg viewBox="0 0 32 32"><path d="M2 21C7 21 9 12 16 12S25 21 30 21M8 21A8 6 0 0 1 24 21M5 19v-6m6 0V8m5 4V6m5 7V8m6 11v-6M2 16Q16 1 30 16M4 24h11m4 0h10m-18 3h11"/></svg>拾月桥</button>
+   <button data-view="kiosk"><svg viewBox="0 0 32 32"><path d="M16 3v3M3 9Q9 14 16 6Q23 14 29 9l-5 6H8ZM9 16v9m5-9v9m9-9v9m-5-9v9M6 26h20M3 29h26M9 21h5m4 0h5"/></svg>听雨亭</button>
+   <button data-view="hall"><svg viewBox="0 0 32 32"><path d="M3 8q2 3 7 1h12q6 2 7-1l-3 8H6ZM7 16v10h18V16m-12 1v9m6 0v-9M7 20h6m6 0h6M3 29h26M11 6h10"/></svg>临水茶舍</button>
+   <button data-view="boat"><svg viewBox="0 0 32 32"><path d="M2 18l5 6h18l5-6q-16 4-28 0ZM8 19q0-11 6-11h5q6 0 5 11m-10-11q-5 2-4 11m8-11q-4 4-3 11M4 27h14m3 0h6M19 17l7 12"/></svg>乌篷船</button>
+   <button data-view="orchard"><svg viewBox="0 0 32 32"><path d="M15 13C3 7 2 24 10 27c7 3 21 0 16-12-1-3-5-5-11-2Zm0 0q1-7 6-10M7 4q8-1 8 6-7 1-8-6Zm3 11q5-3 10 0"/></svg>柿子林</button>
+   <button data-view="flowers"><svg viewBox="0 0 32 32"><path d="M14 24C3 30 0 17 10 16 1 9 10 3 15 9q6-12 10-3 1 4-4 8c12-1 11 11 2 10l-4-2c6 9-9 11-5 2Z"/><circle cx="16" cy="16" r="3"/></svg>花径</button>
+   <button data-view="lotus"><svg viewBox="0 0 32 32"><path d="M16 23Q7 15 16 5q9 10 0 18ZM16 23Q5 25 3 11q6 0 9 6m4 6q12 2 13-12-6 0-9 6M5 27h21"/></svg>莲池</button>
+   <button data-view="lake"><svg viewBox="0 0 32 32"><path d="M4 14c4 3 7-3 12 0s8-3 12 0M3 19c5 3 8-3 13 0s8-3 13 0M6 24c4 3 5-3 10 0s8-3 10 0M11 10a5 5 0 0 1 10 0"/></svg>湖面</button>
+   <button data-view="mill"><svg viewBox="0 0 32 32"><circle cx="16" cy="15" r="11"/><circle cx="16" cy="15" r="3"/><path d="M16 4v8m0 6v8M5 15h8m6 0h8M8 7l6 6m4 4 6 6M24 7l-6 6m-4 4-6 6M3 29h17m3 0h6"/></svg>溪水车</button>
+   <button data-view="gate"><svg viewBox="0 0 32 32"><path d="M3 27V8Q8 8 16 4 24 8 29 8v19zM2 10q7 0 14-4 7 4 14 4M16 12v15"/><circle cx="16" cy="19.5" r="7.5"/></svg>月洞门</button>
+   <button data-view="home"><svg viewBox="0 0 32 32"><path d="M4 12V6h6m12 0h6v6m0 8v6h-6m-12 0H4v-6M7 21l6-9 6 9m-2-3 4-5 5 8Z"/><circle cx="21" cy="10" r="1.1"/></svg>全景</button>
+  </div>
+  <div class="playRow" id="warmPlay"><button id="feed">观鱼投食</button><button id="birds">浅滩唤鹤</button><button id="skip">打水漂</button></div>
+  <div class="playRow" id="coldPlay" hidden><button id="etch">冰上画花</button><button id="buildMan">堆雪人</button><button id="erase">拂去霜痕</button></div>
+  <div class="mapFoot"><button id="cast">投石或雪球</button><i></i><button id="tidy">收起散物</button></div>
+ </aside>
+ <footer>
+ <div class="footSide">
+ <button class="label" id="map" aria-label="游园图" aria-controls="atlas" aria-expanded="false" title="游园图 G"><svg viewBox="0 0 24 24"><path d="m3 5 6-2 6 2 6-2v16l-6 2-6-2-6 2Zm6-2v16m6-14v16M5 13l2-3m4 5 2-2m4-3 2-3"/></svg><span>游园图</span></button>
+ <button class="label" id="play" aria-label="自动演示" title="从头演示四时变化"><svg viewBox="0 0 24 24"><path class="playGlyph" d="M6 4.5 19 12 6 19.5Z" fill="currentColor"/><path class="pauseGlyph" d="M8 5v14m8-14v14" stroke-width="3.2"/></svg><span>观四时</span></button>
+ </div>
+ <div class="seasons" role="group" aria-label="切换季节">
+  <button aria-pressed="true" title="春 · 1" aria-label="春天">春</button><i></i>
+  <button aria-pressed="false" title="夏 · 2" aria-label="夏天">夏</button><i></i>
+  <button aria-pressed="false" title="秋 · 3" aria-label="秋天">秋</button><i></i>
+  <button aria-pressed="false" title="冬 · 4" aria-label="冬天">冬</button>
+ </div>
+ <div class="footSide">
+ <button class="label" id="seasonAction" title="放河灯 E" aria-label="放河灯"><svg viewBox="0 0 24 24"><use href="#seasonIcon0"/></svg><span>放河灯</span></button>
+ <button class="label" id="reset" title="回到初始视角 R" aria-label="回到初始视角"><svg viewBox="0 0 24 24"><path d="M4.3 8.3a8.5 8.5 0 1 1-.2 7.3M4 3.5v5.8h5.8"/></svg><span>归位</span></button>
+ </div>
+ <div id="instruction">拖动环视　滚轮缩放　点击景物互动</div>
+</footer>
+</div>
+<div id="tooltip" hidden></div>
+<button id="finish" hidden class="label"><span>收笔 · 退出画冰</span></button>
+<div id="notice" role="status" aria-live="polite"></div>
+<dialog id="guide" aria-labelledby="guideTitle">
+ <button id="close" class="round" aria-label="关闭玩法"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+ <h2 id="guideTitle">游园小记</h2>
+ <dl>
+  <dt>游览</dt><dd>拖动环视，滚轮或双指缩放。右键或双指拖动平移。打开「游园图」直达十一处近景。</dd>
+  <dt>湖畔</dt><dd>白天点水喂鱼，轻触锦鲤看它摆尾下潜。到「游园图」里唤鹤来浅滩，再点岸边的鹤让它起飞。入夜点水放河灯。</dd>
+  <dt>春夏</dt><dd>拂过春花看落英，点莲花看它舒展。夏天点花引来蜂蝶，轻点一只惊飞它。点乌篷船开航或停桨。</dd>
+  <dt>秋</dt><dd>点右侧的树摇落柿子，或逐个摘下。按住果子可以拾起、甩出。</dd>
+  <dt>冬</dt><dd>结冰时，点水催生冰花。封冻后，点冰面投雪球，双击堆雪人。选「游园图」中的「冰上画花」，点出雪晶，拖动画出霜纹。</dd>
+  <dt>投掷</dt><dd>长按湖面，沿虚线瞄准，松手抛出。水上拖远些能打水漂。也可拖起雪球、河灯或柿子，朝想要的方向甩出去。</dd>
+  <dt>访景</dt><dd>点老树换季，点亭入内，点塔敲钟，点茶舍开门。岛后可开关竹泉和月洞门。</dd>
+ </dl>
+ <p>1–4 换季　E 时令互动　G 游园图　N 昼夜<br>T 天气　S 堆雪人　I 画冰或收笔<br>J 喂鱼　K 打水漂　C 唤鹤　B 敲钟<br>方向键环视　＋ / － 缩放　空格暂停<br>H 隐藏界面　M 声音　P 存图　F 全屏<br>R 或 Esc 归位</p>
+</dialog>
+<div id="splash">
+ <svg viewBox="0 0 92 68" class="logo"><path d="M12 55h68M5 60h22m6 0h48M20 65h52M22 53l5-5h38l5 5M31 48V31m8 17V33m14 15V33m8 15V31M46 4v6M13 20Q30 37 46 10q17 27 33 10-4 11-17 11-17 7-32 0-12 0-17-11ZM29 29q9 2 17-19 8 20 17 19"/><circle cx="46" cy="8" r="2.5"/></svg>
+ <h2>云汀四时</h2><p id="startText">正在绘制山水与楼阁</p><div class="ray"></div><button type="button" id="again" class="label" hidden>重新载入</button>
+</div>
+<noscript>请在浏览器中启用 JavaScript。</noscript>
+<!--SCRIPT-->
+</body>
+</html>

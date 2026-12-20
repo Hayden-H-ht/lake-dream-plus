@@ -1,0 +1,5 @@
+node_modules/
+render/
+ice-check*/
+*.log
+.DS_Store
