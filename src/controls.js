@@ -363,7 +363,8 @@ export function controls(lake,director,sound,draw) {
       const item=p.hit||pickObject(lake,...relative(e))
       if(item){
         const twice=item.kind===lastKind&&now-lastTap<366&&Math.hypot(e.clientX-tapX,e.clientY-tapY)<23
-        if(item.kind==='冰'&&twice){
+        const settledBall=firstBall&&lake.world.items.includes(firstBall)&&firstBall.body.velocity.length()<.35
+        if(item.kind==='冰'&&twice&&settledBall){
            if(firstBall&&lake.world.items.includes(firstBall))lake.world.remove(firstBall)
            director.snowman(item.p)
            firstBall=null

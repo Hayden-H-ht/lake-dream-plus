@@ -95,9 +95,9 @@ export class FreezeField {
    }
    const slot=this.holes[index]
    if(slot.z<=t-20)this.holeHits[index]=0
-   const hits=Math.min(3,this.holeHits[index]+1)
+   const hits=Math.min(6,this.holeHits[index]+1)
    this.holeHits[index]=hits
-   const radius=clamp(.24+force*.105+Math.max(0,hits-1)*.11,.28,.86)
+   const radius=clamp(.24+force*.105+Math.max(0,hits-1)*.11,.28,.98)
    slot.set(x,z,t,hits>=3?radius:0)
    // The first two impacts only deepen the fracture field. The third impact
    // removes the ice collision and exposes the water below.

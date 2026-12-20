@@ -112,6 +112,10 @@ export class Actions {
    const {x,y,z}=item.body.position
    const allow=t-this.lastSound>.077
    if(kind==='ice'){
+      // A single thrown object gets one ice impact. Rebounds can touch the
+      // plane again, but they must not count as extra throws.
+      if(item?.iceStruck)return
+      if(item)item.iceStruck=true
       let a=clamp(speed/5,.38,1.459)
       this.hit(x,z,a)
       // Only a thrown object has enough focused energy to punch through the
