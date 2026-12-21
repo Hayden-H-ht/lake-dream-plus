@@ -1,98 +1,102 @@
-import {V,rgb,mul,up,tau,pi,cos,sin,polar,lerp,rng,times} from './math.js'
+import {V,rgb,mul,up,pi,polar,lerp} from './math.js'
 import {K,Batch} from './geo.js'
-import {bar,fret,tileRoof,eaveBell,row} from './joinery.js'
+import {bar,tileRoof,eaveBell,row} from './joinery.js'
 import {plaque} from './plaques.js'
 
+// The pavilion stays at the original physics and camera anchor. The rebuilt
+// shell is deliberately calmer, with six clear posts and one readable roof.
 export const pavilion=V(.235,2,-1.13)
 const turn=.074,sector=pi/3
+const gold=rgb(0xc49a5a),red=rgb(0x934126),dark=rgb(0x55271e),wood=rgb(0x6e3828)
+const rail=rgb(0x9e4b2f),slate=rgb(0x5d6b79),ink=rgb(0x293541),stone=rgb(0xc2b9a6)
 function ring(i,r,h){return polar(i*sector+turn,r,h).add(pavilion)}
-const gold=rgb(0xbb995c),red=rgb(0x984125),rail=rgb(0x80462b),wine=rgb(0x53271d)
-const graphite=rgb(0x323c48),slate=rgb(0x64717d),stone=rgb(0xc3bca9)
+function point(i,r,h,t=.5){return ring(i,r,h).lerp(ring(i+1,r,h),t)}
 function roof(i,u,v){
-  const e=u*2-1,side=e*e
-  const radial=.026+1.359*v+.041*side*v**4
-  const y=1.315+.855*(1-v)**1.97+.026*v**7+(.09*side+.103*side**3.2)*v**2.3
-  return ring(i,radial,y).lerp(ring(i+1,radial,y),u)
+ const t=2*u-1
+ const r=.018+1.235*v+.047*t*t*v**3
+ const y=1.43+.956*(1-v)**2.23+.043*v**7+.105*Math.abs(t)**4*v**1.62
+ return ring(i,r,y).lerp(ring(i+1,r,y),u)
+}
+function hexCourse(g,r1,r2,h1,h2,col){
+ for(let i=0;i<6;i++){
+   const a=(u,v)=>point(i,lerp(r1,r2,v),lerp(h1,h2,v),u)
+   g.patch(1,1,a,col,K.stone,true)
+ }
+}
+function post(g,i){
+ const base=ring(i,.735,.015),top=ring(i,.735,1.235)
+ g.line(base,ring(i,.735,.095),.091,mul(stone,.82),K.stone,12,.083,true)
+ g.line(ring(i,.735,.095),ring(i,.735,.12),.076,stone,K.stone,12,.061,true)
+ g.line(ring(i,.735,.12),top,.052,red,K.timber,14,.044,true)
+ g.line(ring(i,.735,1.205),top,.064,dark,K.timber,10,.053,true)
+ g.box(ring(i,.735,1.242),V(.135,.056,.135),dark,K.timber,i*sector+turn)
+ g.box(ring(i,.735,1.276),V(.17,.027,.17),gold,K.brass,i*sector+turn)
+}
+function lowRail(g,i){
+ const a=ring(i,.735,.34),b=ring(i+1,.735,.34)
+ bar(g,a,b,.052,.067,dark,K.timber)
+ const c=ring(i,.735,.78),d=ring(i+1,.735,.78)
+ bar(g,c,d,.043,.055,rail,K.timber)
+ for(let j=1;j<5;j++){
+   const t=j/5,p=a.clone().lerp(b,t),q=c.clone().lerp(d,t)
+   bar(g,p,q,.022,.032,j===2?gold:rail,K.timber)
+ }
+ bar(g,a.clone().addScaledVector(up,.14),b.clone().addScaledVector(up,.14),.029,.047,wood,K.timber)
+}
+function bench(g,i){
+ const a=ring(i,.55,.205),b=ring(i+1,.55,.205)
+ bar(g,a,b,.071,.30,wood,K.timber)
+ const backA=ring(i,.61,.46),backB=ring(i+1,.61,.46)
+ bar(g,backA,backB,.038,.046,rail,K.timber)
+ for(const t of [.15,.5,.85]){
+   const p=a.clone().lerp(b,t),q=backA.clone().lerp(backB,t)
+   bar(g,p,q,.027,.035,dark,K.timber)
+ }
 }
 export function buildPavilion(add){
  const g=new Batch()
- // Concentric dressed-stone courses. Keep the same six draws from the
- // shared seed to preserve the positions of every tree and flower.
- for(const [r1,r2,h1,h2,shade] of [[1.02,.99,-.32,-.16,.67],[.99,1.02,-.16,-.124,.83],[1.04,1.045,-.124,-.072,.93],[1.02,1.031,-.072,-.052,.78],[1.072,1.072,-.052,-.017,.92],[1.072,1.057,-.017,0,1]]){
-   times(6,i=>{
-     const slab=(u,v)=>ring(i,lerp(r1,r2,v),lerp(h1,h2,v)).lerp(ring(i+1,lerp(r1,r2,v),lerp(h1,h2,v)),u)
-     g.patch(1,1,slab,mul(stone,shade),K.stone,true)
-     if(h1<-.06)for(let t of [.25,.75])g.line(slab(t,0),slab(t,1),.0035,mul(stone,.55),K.stone,4)
-     if(!h2){
-       const c=mul(stone,rng(.89,1.02))
-       g.patch(1,1,(u,v)=>ring(i,r2,0).lerp(ring(i+1,r2,0),u).lerp(ring(0,0,0),v),c,K.stone,true,()=>up)
-       for(let r of [.437,.469,.95])bar(g,ring(i,r,.002),ring(i+1,r,.002),.004,.014,slate,K.stone)
-       bar(g,ring(i,.468,.001),ring(i,.957,.001),.003,.008,mul(stone,.63),K.stone)
-       const petal=(t,side)=>ring(i+.5+side*.235*sin(t*pi),.068+.284*t,.005)
-       for(let s of [-1,1])g.tube(row(12,t=>petal(t,s)),.006,slate,K.stone,5)
-     }
-   })
- }
+ // Three restrained hexagonal courses give the pavilion a solid landing.
+ hexCourse(g,1.03,.985,-.31,-.17,mul(stone,.74))
+ hexCourse(g,.985,1.015,-.17,-.11,mul(stone,.9))
+ hexCourse(g,1.048,1.048,-.11,-.015,stone)
+ for(let i=0;i<6;i++)bar(g,ring(i,1.048,-.008),ring(i+1,1.048,-.008),.012,.018,mul(stone,.55),K.stone)
+ for(let i=0;i<6;i++)post(g,i)
+ // Four sides receive a low gallery rail. The two stair-facing sides stay
+ // open so the entrance reads clearly from the authored camera.
+ for(let i=2;i<6;i++){lowRail(g,i);bench(g,i)}
  for(let i=0;i<6;i++){
-   const a=turn+i*sector,at=(h,r=.797)=>ring(i,r,h)
-   const along=(h,t,r=.797)=>at(h,r).lerp(ring(i+1,r,h),t)
-   const out=polar(a+sector/2)
-   const column=(h0,h1,r1,r2,col,k=K.lacquer)=>g.line(at(h0),at(h1),r1,col,k,16,r2,true)
-   for(const [h0,h1,r1,r2,col] of [[0,.034,.093,.093,.78],[.034,.053,.092,.073,.9],[.053,.083,.075,.08,.86],[.083,.109,.082,.058,1],[.109,.124,.064,.064,.8]])column(h0,h1,r1,r2,mul(stone,col),K.stone)
-   column(.124,1.326,.049,.043,red)
-   column(.124,.158,.054,.054,wine)
-   column(.159,.169,.053,.053,gold,K.brass)
-   column(1.082,1.155,.057,.057,wine)
-   for(const [h,w,d,c] of [[1.149,.048,.084,rail],[1.184,.016,.089,red],[1.232,.083,.082,wine],[1.282,.023,.098,rail]]){
-     bar(g,along(h,0),along(h,1),w,d,c,K.timber)
-   }
-   // Short cantilevers, polygonal purlins, and a shaped hanging valance.
-   bar(g,at(1.284,.547),at(1.312,1.138),.065,.096,wine,K.timber)
-   bar(g,at(1.318,.779),at(1.407,1.389),.057,.066,rail,K.timber)
-   bar(g,along(1.274,0,1.051),along(1.274,1,1.051),.047,.061,wine,K.timber)
-   bar(g,at(1.36,.752),at(1.735,.22),.062,.055,wine,K.timber)
-   g.box(at(1.337),V(.115,.095,.119),red,K.lacquer,a)
-   fret(g,(t,h)=>along(1.136+h,t),.797,.244,wine,rail)
-   if(i===1)plaque(g,along(1.102,.5).addScaledVector(out,.052),out,'听雨亭',.413,.135)
-   // A curved, sloping backrest surrounds four bays. The other two bays
-   // face the stairs and have no orphaned rails, posts or hanging rods.
-   if(i>=2){
-     const seat=(t,y,r)=>along(y,t,r)
-     for(let t of [.115,.885]){
-       bar(g,seat(t,0,.79),seat(t,.194,.79),.056,.06,wine,K.timber,out)
-       bar(g,seat(t,.04,.79),seat(t,.184,.684),.031,.04,rail,K.timber)
-     }
-     for(let [r,h,w,d,c] of [[.774,.13,.035,.098,wine],[.787,.181,.042,.219,rail],[.694,.191,.027,.037,red],[.879,.229,.034,.04,wine],[.982,.447,.039,.061,red],[.975,.412,.017,.04,wine]]){
-       const gap=r>.92?.0:.044
-       bar(g,seat(gap,h,r),seat(1-gap,h,r),w,d,c,K.timber)
-     }
-     for(let j=0;j<=8;j++){
-       const t=.047+j*.906/8
-       bar(g,seat(t,.197,.858),seat(t,.433,.981),j%4?.017:.036,.027,j%4?rail:wine,K.timber)
-     }
-   }
-   const top=(u,v)=>roof(i,u,v)
-   g.patch(18,11,(u,v)=>top(u,v).addScaledVector(up,-.044),rgb(0x593528),K.lacquer,true)
-   times(13,j=>{
-     const p=v=>top((j+.5)/13,v).addScaledVector(up,-.06)
-     for(let k=0;k<4;k++)bar(g,p(.344+k*.162),p(.506+k*.162),.027,.03,rail,K.timber)
-   })
-   tileRoof(g,top,17,10,slate,1)
-   for(const [d,r,c,k] of [[-.012,.022,graphite,K.roof],[-.039,.018,wine,K.lacquer],[-.066,.013,rail,K.lacquer]]){
-     g.tube(row(34,u=>top(u,1).addScaledVector(up,d)),r,c,k,7)
-   }
-   const spine=row(21,v=>top(0,v).addScaledVector(up,.03))
-   const edge=spine.at(-1)
-   spine.push(edge.clone().add(polar(a,.058,.058)),edge.clone().add(polar(a,.089,.138)))
-   g.tube(spine,spine.map((_,j)=>j===23?.009:j===22?.037:.036+.014*j/21),graphite,K.roof,10,true)
-   g.tube(spine.map(p=>p.clone().addScaledVector(up,.037)),.01,slate,K.roof,6)
-   eaveBell(g,top(0,.96).addScaledVector(up,-.055),.86)
+   const a=ring(i,.735,1.286),b=ring(i+1,.735,1.286)
+   bar(g,a,b,.058,.084,dark,K.timber)
+   bar(g,a.clone().addScaledVector(up,.017),ring(i,1.18,1.43),.046,.068,wood,K.timber)
+   bar(g,b.clone().addScaledVector(up,.017),ring(i+1,1.18,1.43),.046,.068,wood,K.timber)
  }
- // Turned ceramic finial with a narrow collar and a bronze pearl.
- for(const [h1,h2,r1,r2,c] of [[2.13,2.185,.117,.144,graphite],[2.185,2.212,.148,.147,slate],[2.212,2.25,.139,.081,graphite],[2.25,2.295,.081,.056,gold],[2.295,2.303,.079,.08,graphite]]){
-   g.line(ring(0,0,h1),ring(0,0,h2),r1,c,c===gold?K.brass:K.roof,20,r2,true)
+ // Openwork apron under the eave on the four enclosed sides.
+ for(let i=2;i<6;i++){
+   const a=ring(i,.735,1.12),b=ring(i+1,.735,1.12)
+   for(let j=1;j<5;j++){
+     const t=j/5,p=a.clone().lerp(b,t),q=p.clone().addScaledVector(up,.18)
+     bar(g,p,q,.015,.026,j===2?gold:rail,K.timber)
+   }
+   bar(g,a.clone().addScaledVector(up,.18),b.clone().addScaledVector(up,.18),.022,.035,rail,K.timber)
  }
- g.ell(ring(0,0,2.378),V(.092,.098,.092),rgb(0x867256),K.brass,20,12)
- g.ell(ring(0,0,2.478),.03,gold,K.brass,12,6)
+ // One coherent six-sided cap with quiet courses and a dark underside.
+ for(let i=0;i<6;i++){
+   const surface=(u,v)=>roof(i,u,v)
+   g.patch(18,10,(u,v)=>surface(u,v).addScaledVector(up,-.047),rgb(0x4b2b27),K.lacquer,true)
+   tileRoof(g,surface,13,8,slate,.92)
+   g.tube(row(34,u=>surface(u,1).addScaledVector(up,-.015)),.024,ink,K.roof,8)
+   g.tube(row(34,u=>surface(u,1).addScaledVector(up,-.053)),.014,rail,K.lacquer,7)
+   const ridge=row(22,v=>surface(0,v).addScaledVector(up,.026))
+   g.tube(ridge,ridge.map((_,j)=>.031+.012*j/21),ink,K.roof,8,true)
+   g.tube(ridge.map(p=>p.clone().addScaledVector(up,.035)),.008,gold,K.brass,5)
+   if(i===0||i===1)eaveBell(g,surface(i===0?1:0,.94).addScaledVector(up,-.08),.66)
+ }
+ // Small turned finial, sized to finish the roof rather than dominate it.
+ g.ell(ring(0,0,2.37),V(.105,.055,.105),ink,K.roof,16,8)
+ g.ell(ring(0,0,2.425),V(.072,.076,.072),gold,K.brass,16,10)
+ g.ell(ring(0,0,2.515),V(.033,.065,.033),gold,K.gold,12,8)
+ g.ell(ring(0,0,2.585),.023,ink,K.roof,10,6)
+ const face=polar(turn+sector/2)
+ plaque(g,point(1,.792,1.045,.5).addScaledVector(face,.047),face,'听雨亭',.39,.13)
  return add(g,'听雨亭')
 }
