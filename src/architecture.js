@@ -405,11 +405,71 @@ function teaHouse(add){
  }
  return doors
 }
+
+// Fine joinery that stays readable at the close viewpoints. The main masses
+// above establish the silhouette. These pieces add the structural language
+// seen in Jiangnan timber buildings, including bracket sets, fascia, gutters,
+// and the small suspended bells below deep eaves.
+function architecturalDetails(add){
+ const woodwork=new Batch(),roofwork=new Batch(),stonework=new Batch(),bells=new Batch()
+ const bracket=(p,axis,scale=1)=>{
+   const a=axis.clone().normalize(), side=V(-a.z,0,a.x)
+   const q=p.clone()
+   woodwork.box(q.clone().addScaledVector(up,.012*scale),V(.18*scale,.035*scale,.065*scale),deep,K.lacquer,Math.atan2(a.z,a.x))
+   woodwork.beam(q.clone().addScaledVector(a,-.13*scale).addScaledVector(up,.03*scale),q.clone().addScaledVector(a,.18*scale).addScaledVector(up,.03*scale),.022*scale,.053*scale,red,K.red)
+   woodwork.beam(q.clone().addScaledVector(side,-.12*scale).addScaledVector(up,.058*scale),q.clone().addScaledVector(side,.12*scale).addScaledVector(up,.058*scale),.016*scale,.042*scale,gold,K.gold)
+   woodwork.box(q.clone().addScaledVector(up,.087*scale),V(.072*scale,.028*scale,.102*scale),jade,K.lacquer,Math.atan2(a.z,a.x))
+ }
+ // Pagoda bracket sets sit between each column and the three eaves. They are
+ // deliberately shallow so the repeated layers remain legible from a distance.
+ const turn=pi/8,step=tau/8
+ for(const [h,r,post] of [[.792,1.188,1.41],[1.376,.907,1.226],[2.48,.806,1.067]]){
+   for(let i=0;i<8;i++){
+     const a=turn+i*step,p=tower.clone().add(polar(a,r-.02,h+post-.155))
+     bracket(p,polar(a),.92-.12*(h>2))
+     const e=p.clone().addScaledVector(p.clone().sub(tower).setY(0).normalize(),.17)
+     roofwork.beam(p.clone().addScaledVector(up,.12),e.clone().addScaledVector(up,.12),.018,.08,ink,K.roof)
+     bells.line(e.clone().addScaledVector(up,-.03),e.clone().addScaledVector(up,-.17),.005,deep,K.red,5)
+     bells.ell(e.clone().addScaledVector(up,-.19),V(.024,.031,.024),gold,K.gold,8,5)
+   }
+ }
+ // Tea house eaves receive exposed purlin ends, rain gutters, and paired
+ // bracket arms above each sliding screen.
+ for(let s of [-1,1]){
+   for(let x of [-1.48,-.519,.519,1.48]){
+     const p=tea.clone().add(V(x,1.52,s*1.05))
+     bracket(p,V(1,0,0),.72)
+     roofwork.beam(p.clone().add(V(-.32,.055,0)),p.clone().add(V(.32,.055,0)),.021,.054,wood,K.lacquer)
+   }
+   const gutterY=1.487
+   roofwork.tube(row(42,u=>tea.clone().add(V(-1.86+3.72*u,gutterY,s*1.56))),.038,ink,K.roof,8)
+   for(let x of [-1.73,1.73]){
+     const top=tea.clone().add(V(x,gutterY,s*1.56)),bottom=tea.clone().add(V(x,.74,s*1.56))
+     roofwork.tube([top,top.clone().add(V(0,-.14,0)),bottom],.016,gold,K.brass,7)
+   }
+ }
+ // A restrained stone relief repeats the shallow circular language of the
+ // moon gate on the bridge's side panels.
+ for(let t of [.16,.34,.5,.66,.84]){
+   const x=lerp(spanA,spanB,t),y=archTop(t)-.13,p=V(x,y,bridgeZ-.531)
+   stonework.tube(row(20,u=>p.clone().add(polar(tau*u,.065,.0))),.009,stoneC,K.stone,6)
+   stonework.ell(p.clone().addScaledVector(up,.004),V(.018,.018,.018),gold,K.gold,6,4)
+ }
+ // Timber jetty posts get diagonal knee braces and visible board end grain.
+ for(let s of [-1,1]){
+   for(let i=0;i<7;i++){
+     const p=tea.clone().add(V(s*1.838,.05,-1.45+i*.568))
+     woodwork.beam(p.clone().add(V(0,.01,0)),p.clone().add(V(-s*.23,.34,.17)),.024,.052,deep,K.lacquer)
+   }
+ }
+ add(woodwork,'木构斗拱细部');add(roofwork,'檐沟与椽头');add(stonework,'桥石雕饰');add(bells,'檐下风铃')
+}
 export function architecture(add){
   towerIsland(add)
   archBridge(add)
   const bell=pagoda(add)
   jetty(add)
   const doors=teaHouse(add)
+  architecturalDetails(add)
   return {bell,doors}
 }

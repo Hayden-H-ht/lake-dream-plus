@@ -72,6 +72,18 @@ function moon(add){
    trim.patch(128,6,(u,v)=>cap(u,v,.02*(.5+.5*cos(27*tau*u))**2),tile,K.roof,side>0)
    trim.tube(row(49,t=>cap(t,.5,.043)),.042,black,K.roof,8)
    for(let j=0;j<28;j++)for(let z of [0,1])trim.ell(cap(j/27,z,.002),.033,tile,K.roof,7,4)
+   // Fine lime-brick scoring keeps the long flower-wall spans readable in
+   // close views without changing the solid wall or its pickable name.
+   for(let z of [-.116,.116]){
+     for(let j=0;j<5;j++){
+       const y=.31+j*.255
+       trim.line(at(side*.935,y,z),at(side*1.823,y,z),.008,slate,K.stone,4)
+     }
+     for(let j=0;j<5;j++){
+       const x=side*(1.02+j*.188)
+       trim.line(at(x,.21,z),at(x,1.37,z),.007,slate,K.stone,4)
+     }
+   }
    trim.box(at(1.879*side,.792,0),V(.101,1.591,.224),slate,K.stone)
    trim.box(at(.884*side,1.289,-.211),V(.065,.061,.375),deep,K.lacquer)
    lantern(light,at(.884*side,1.023,-.312),.935)
@@ -141,6 +153,29 @@ function mill(add){
    w.line(cart(a+.119,.833,-.211),cart(a+.119,.833,.211),.018,deep,K.lacquer,6)
    w.line(cart(a,.673,-.211),cart(a,.673,.211),.014,walnut,K.lacquer,6)
  }
+ // Each scoop gets a raised lip and a pair of side cheeks.  These small
+ // members make the wheel read as a working Jiangnan water wheel instead of
+ // a flat radial disk when the camera approaches it.
+ for(let j=0;j<12;j++){
+   const a=j*tau/12+.119
+   for(let z of [-.236,.236]){
+     w.line(cart(a,.605,z),cart(a,.842,z),.026,oak,K.lacquer,6)
+     w.line(cart(a-.072,.842,z),cart(a+.072,.842,z),.019,bronze,K.brass,6)
+   }
+   w.line(cart(a-.072,.842,-.236),cart(a-.072,.842,.236),.016,walnut,K.lacquer,6)
+   w.line(cart(a+.072,.842,-.236),cart(a+.072,.842,.236),.016,walnut,K.lacquer,6)
+ }
+ // Layered bronze bearings and a square oak key are visible on both cheeks.
+ for(let z of [-.458,.458]){
+   w.tube(row(32,t=>cart(t*tau,.181,z)),.031,bronze,K.brass,8)
+   w.tube(row(32,t=>cart(t*tau,.122,z)),.015,black,K.lacquer,7)
+   w.box(V(0,.0,z),V(.118,.118,.064),oak,K.lacquer,pi/4)
+ }
+ // A pair of trestle knees transfers the axle load into the mill frame.
+ base.line(pos(-.44,-.94,-.41),pos(-.12,-.16,-.41),.045,deep,K.lacquer,7)
+ base.line(pos(.44,-.94,-.41),pos(.12,-.16,-.41),.045,deep,K.lacquer,7)
+ base.line(pos(-.44,-.94,.41),pos(-.12,-.16,.41),.045,deep,K.lacquer,7)
+ base.line(pos(.44,-.94,.41),pos(.12,-.16,.41),.045,deep,K.lacquer,7)
  w.line(V(0,0,-.23),V(0,0,.23),.138,walnut,K.lacquer,12,.138,true)
  w.line(V(0,0,-.427),V(0,0,.427),.078,bronze,K.brass,10,.078,true)
  const mouth=spout.clone().add(V(-.027,-.049,0))

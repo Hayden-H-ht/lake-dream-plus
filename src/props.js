@@ -49,6 +49,40 @@ export function wupeng(add){
    g.tube(row(23,v=>shell(u,v)),i%2?.012:.021,i%2?band:deep,K.lacquer,6)
    if(i%2===0)g.tube(row(23,v=>shell(u+.021,v)),.009,band,K.lacquer,6)
  }
+ // Bamboo ribs are tied into the canopy at alternating stations.  The ribs
+ // and their tiny lashings are separate from the hull so the floating body
+ // and its physical center of mass stay unchanged.
+ for(let i=0;i<=6;i++){
+   const u=i/6
+   const rib=row(18,v=>shell(u,v).add(V(0,.012,0)))
+   g.tube(rib,.010,i%2?band:wood,K.lacquer,6)
+   for(let v of [.24,.5,.76]){
+     const p=shell(u,v).add(V(0,.014,0))
+     g.tube(row(8,t=>p.clone().add(V(0,.012*cos(t*tau),.018*sin(t*tau))),),.004,band,K.lacquer,5)
+   }
+ }
+ // Carved gunwale rails and stern transom give the boat a readable timber
+ // edge in the close boat camera while keeping the original silhouette.
+ for(let side of [-1,1]){
+   g.tube(row(24,u=>V(-1.11+2.22*u,.322,side*(.286+.031*sin(pi*u)))),.018,band,K.lacquer,7)
+   g.tube(row(24,u=>V(-1.04+2.08*u,.267,side*(.214+.022*sin(pi*u)))),.011,deep,K.lacquer,6)
+ }
+ g.box(V(-1.12,.284,0),V(.062,.214,.67),deep,K.lacquer)
+ g.box(V(1.12,.295,0),V(.062,.235,.62),wood,K.lacquer)
+ for(let side of [-1,1]){
+   for(let x of [-.72,-.24,.24,.72]){
+     const p=V(x,.31,side*.29)
+     g.line(p.clone().add(V(0,-.012,-side*.026)),p.clone().add(V(0,.08,-side*.026)),.008,band,K.lacquer,5)
+   }
+ }
+ // A small stern lantern bracket and rope cleats complete the working-boat
+ // construction without adding another interactive object.
+ g.beam(V(1.09,.36,-.28),V(1.09,.73,-.28),.017,.036,deep,K.lacquer)
+ g.beam(V(1.09,.69,-.28),V(1.27,.69,-.28),.014,.032,band,K.lacquer)
+ for(let side of [-1,1]){
+   g.ell(V(-.98,.34,side*.32),V(.046,.025,.028),gold,K.gold,8,5)
+   g.ell(V(.98,.35,side*.32),V(.046,.025,.028),gold,K.gold,8,5)
+ }
  for(let s of [-1,1]){
    const pt=V(.91*s,.193,.132)
    g.line(pt,pt.clone().addScaledVector(up,.665),.018,black,K.lacquer)

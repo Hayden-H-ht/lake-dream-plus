@@ -97,5 +97,31 @@ export function buildPavilion(add){
    g.line(hang.clone().addScaledVector(up,-.23),hang.clone().addScaledVector(up,-.32),.006,red,K.red)
  }
  for(let [h,r,s,col] of [[2.17,.115,.065,graphite],[2.22,.11,.023,gold],[2.265,.077,.06,graphite],[2.347,.096,.123,rgb(0x756451)],[2.45,.048,.02,gold],[2.49,.028,.054,gold]])g.ell(ring(0,0,h),V(r,s,r),col,K.gold,18,10)
+ // High-resolution joinery pass. Each bay gets a compact bracket set below
+ // the eave, visible rafters on the underside, and a carved baluster rhythm.
+ for(let i=0;i<6;i++){
+   const a=i*sector+turn
+   const p=ring(i,.797,1.08)
+   const radial=polar(a)
+   const side=polar(a+pi*.5)
+   g.box(p.clone().addScaledVector(up,.018),V(.16,.032,.068),wine,K.red,a)
+   g.beam(p.clone().addScaledVector(radial,-.13).addScaledVector(up,.042),p.clone().addScaledVector(radial,.21).addScaledVector(up,.042),.021,.048,red,K.red)
+   g.beam(p.clone().addScaledVector(side,-.11).addScaledVector(up,.072),p.clone().addScaledVector(side,.11).addScaledVector(up,.072),.014,.038,gold,K.gold)
+   g.box(p.clone().addScaledVector(up,.115),V(.062,.027,.11),rail,K.red,a)
+   const bell=ring(i,.99,.94)
+   g.line(bell,bell.clone().addScaledVector(up,-.13),.005,wine,K.red,5)
+   g.ell(bell.clone().addScaledVector(up,-.15),V(.022,.029,.022),gold,K.gold,7,5)
+   for(let j=1;j<5;j++){
+     const u=j/5
+     const q=ring(i,.797,.15).lerp(ring(i+1,.797,.15),u)
+     g.line(q,q.clone().addScaledVector(up,.38),.012,j%2?rail:wine,K.red,5)
+   }
+ }
+ for(let i=0;i<6;i++){
+   const a=i*sector+turn
+   const e=ring(i,1.38,1.18)
+   g.tube([e.clone().addScaledVector(up,-.03),e.clone().addScaledVector(up,.03)],.037,graphite,K.roof,8)
+   g.ell(e.clone().addScaledVector(up,.04),.027,slate,K.roof,7,4)
+ }
  return add(g,'听雨亭')
 }
