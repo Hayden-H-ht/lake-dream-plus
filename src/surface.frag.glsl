@@ -58,9 +58,38 @@ void main(){
    c*=mix(vec3(.918,.951,.919),vec3(1.149,1.179,1.114),smoothstep(1.4,4.,p.y)*(1.-closeLayer));
    two=.496; back=.521;
    sunGain=1.219;
- } else if(k==5){
+ } else if(k==5||k==32){
    float h=texture(noiseMap,uv*.26).r;
-   c*=.937+.13*h; gloss=.346;power=28.;
+   c*=.937+.13*h; gloss=.256;power=36.;
+   if(k==32){
+     float rough=nz(uv*38.);
+     float lap=smoothstep(0.,.18,st.y);
+     float sheen=.5+.5*cos(6.2831853*st.x);
+     c*=(.88+.12*lap)*(.95+.093*rough);
+     gloss=.128+.099*sheen+.195*rain;
+     power=41.;
+   }
+ } else if(k==33){
+   // Whitewashed lime has much finer grain than the rocks of the island.
+   float wash=fbm(uv*4.3);
+   float sand=nz(uv*158.);
+   float damp=1.-smoothstep(.48,.935,p.y+.19*(wash-.5));
+   c*=.991+.083*(wash-.5)+.072*(sand-.5)-damp*.124;
+   c=mix(c,c*vec3(.76,.84,.69),damp*smoothstep(.43,.67,wash));
+   gloss=.018;amount=.12;
+ } else if(k==34){
+   float f=nz(st*vec2(2.3,45.)+.77*nz(st*vec2(1.3,6.)));
+   float g=nz(st*vec2(9.,154.)+.73*f);
+   c*=.849+.151*f+.154*g;
+   gloss=.132+.072*g;power=46.;amount=.57;
+ } else if(k==35){
+   // Woven strips in stable boat coordinates. Fade the checks before they
+   // become sub-pixel so the awning stays calm while the boat is moving.
+   vec2 q=st*vec2(48.,62.);
+   float detail=1.-smoothstep(.32,1.16,max(fwidth(q.x),fwidth(q.y)));
+   vec2 thread=sin(q*3.14159265);
+   c*=1.+(.105*thread.x*thread.y+.089*abs(thread.x)-.056)*detail;
+   gloss=.111;power=28.;
  } else if(k==6){
    c*=.952+.091*nz(p.xz*46.+vec2(.14,.6)*p.y);
    gloss=.129;power=31.;amount=0.;
@@ -98,7 +127,7 @@ void main(){
    float flatness=n.y+(j-.5)*1.57;
    if(k==2||k==16)flatness-=.206;
    if(k==18||k==7||k==26)flatness-=.331;
-   if(k==5)flatness-=.31;
+   if(k==5||k==32)flatness-=.31;
    if(k==3)flatness+=.665;
    if(k==4||k==17)flatness+=.19;
    float f=smoothstep(.012,.326,flatness+.92*(winter-.96));
@@ -135,7 +164,7 @@ void main(){
  if(k==15)lit=mix(lit,c*(.742+.213*shade),.381);
  if(k==24)lit=mix(c,lit,.71);
  if(k==22)lit=mix(lit,vec3(dot(lit,vec3(.28,.56,.16))),.119)*.943;
- if(k==5)lit+=.036*shade;
+ if(k==5||k==32)lit+=.036*shade;
  if(k==6)lit*=vec3(.923,.894,.861);
  lit+=vec3(.011,.017,.027);
  lit=mix(lit,lit*vec3(.94,.923,.897),winter);

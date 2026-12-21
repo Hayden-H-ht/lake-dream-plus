@@ -3,7 +3,8 @@ import {T,V,up,right,forward,tau,pi,cos,sin,lerp,clamp,polar,rng,noise,rgb,mul} 
 // Shared surface tags for the beauty, mirrored and shadow passes.
 export const K={rock:0, soil:1, wood:2, leaf:3, grass:4, roof:5, red:6, gold:7,
   stone:8, petal:9, pad:10, bird:11, moss:12, snowbud:13, koi:14, lotus:15, twig:16, fern:17, lacquer:18, paper:19, glow:20, peach:21,
-  summer:22, fruit:23, bug:24, snow:25, brass:26, evergreen:27, wick:28, stalk:29, floe:30, freePetal:31}
+  summer:22, fruit:23, bug:24, snow:25, brass:26, evergreen:27, wick:28, stalk:29, floe:30, freePetal:31,
+  tile:32, lime:33, timber:34, weave:35}
 export class Batch {
   constructor(kind=0) {
     this.kind=kind
