@@ -120,9 +120,11 @@ vec3 hardLake(vec2 p,vec2 uv,float lighting,vec3 water){
  float large=seam(iw*vec2(.309,.234)+.161);
  float tiny=seam(iw*.847);
  float seamVis=fade(.346,.741,cloud+.186*(stria-.5));
- float thread=fade(.005+.35*px,.0,large)*(.077+.714*seamVis);
- float small=fade(.006+px,.0,tiny)*fade(.561,.857,fog);
- float spread=fade(.028,.003,large)*(.074+.463*seamVis);
+ // The broad view should read as layered blue ice first. Keep the frozen
+ // polygon seams quiet and let impact strikes carry the high-contrast detail.
+ float thread=fade(.005+.35*px,.0,large)*(.018+.228*seamVis);
+ float small=fade(.006+px,.0,tiny)*fade(.561,.857,fog)*.38;
+ float spread=fade(.028,.003,large)*(.018+.168*seamVis);
  float bubbles=airLens(below*3.53,.021+px*1.38);
  if(px<.021){
     bubbles+=.781*airLens((p-dir*.022)*7.471+vec2(14.35),.03+px*2.36);
@@ -133,8 +135,14 @@ vec3 hardLake(vec2 p,vec2 uv,float lighting,vec3 water){
  vec3 sheet=mix(vec3(.184,.354,.467),vec3(.519,.694,.822),light);
  sheet+=vec3(.062,.118,.123)*(fog+cloud-.893)+.058*(stria-.411);
  sheet+=vec3(.19,.253,.269)*bubbles;
- sheet+=vec3(.21,.28,.299)*(thread+.253*small+.242*spread);
- sheet-=vec3(.4,.372,.24)*fade(.018,.006,abs(large-.015))*(.01+.131*seamVis);
+ sheet+=vec3(.16,.25,.31)*(thread+.17*small+.14*spread);
+ sheet-=vec3(.4,.372,.24)*fade(.018,.006,abs(large-.015))*(.002+.051*seamVis);
+ // Long, translucent pressure bands and small hoarfrost stars break up the
+ // flat sheet without covering the lake in a repeated polygon grid.
+ float bands=.5+.5*sin(dot(p,vec2(.271,.193))*.72+cloud*5.7+stria*2.1);
+ float frost=crystal(p*.73,min(px*1.18,.029));
+ sheet+=vec3(.054,.137,.204)*bands*(.12+.14*(1.-powder));
+ sheet+=vec3(.105,.21,.286)*frost*(.11+.22*(1.-powder));
  vec4 mirrored=texture2D(reflection,vec2(uv.x,1.-uv.y)+(.017*haze+.012*vec2(stria-.5,dust-.5))/span);
  float reflectionPower=(.324+.245*(1.-fog)+.11*(1.-thick))*(1.-.824*powder);
  sheet=sheet*(1.-mirrored.a*reflectionPower)+mirrored.rgb*reflectionPower;

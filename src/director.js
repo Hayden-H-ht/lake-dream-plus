@@ -128,7 +128,7 @@ export class Director{
    this.free()
    const game=this.lake.actions
    game.atmos=(game.atmos+1)%3
-   const sky=[['春日微风','盛夏流萤','秋日清风','冬雪轻落'][this.id],['春雨绵绵','盛夏骤雨','秋风卷叶','大雪纷飞'][this.id],'云开天晴'][game.atmos]
+   const sky=[['春日微风','盛夏流萤','秋日清风','冬雪轻落'][this.id],['春雨绵绵','盛夏骤雨','秋雨潇潇','大雪纷飞'][this.id],'云开天晴'][game.atmos]
    this.audio.chime([493.88,329.63,659.255][game.atmos],.047)
    this.tell(sky)
  }

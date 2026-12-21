@@ -276,7 +276,10 @@ export class Actions {
    this.weights=w
    if(this.preview)this.preview.rotation.set(t*1.41,t*.72,0)
    u.wind.value=1+this.gust*.94
-   u.rain.value=this.gust*(w[0]*.581+w[1])
+   // Autumn keeps the same weather control as spring and summer. The old
+   // expression omitted the autumn weight, so the rain toggle only produced
+   // wind and falling leaves in season three.
+   u.rain.value=this.gust*(w[0]*.581+w[1]+w[2]*.86)
    u.gust.value=this.gust
    u.fair.value=this.fair
    lake.audio?.weather?.(u.rain.value,this.gust,w[3])
