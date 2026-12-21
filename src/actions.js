@@ -195,7 +195,11 @@ export class Actions {
    if(this.tour){
      while(this.next<this.events.length&&this.events[this.next][0]<=t+1e-6){
        const [,key,...arg]=this.events[this.next++]
-       if(key==='weather')this.atmos=arg[0]
+       if(key==='weather'){
+         this.atmos=arg[0]
+         this.gust=this.atmos===1?1:0
+         this.fair=this.atmos===2?1:0
+       }
        if(key==='mill')this.world.flow=!this.world.flow
        if(key==='man'){
          const snow=this.world.spawn('man',V(arg[0],.716,arg[1]),V(),.324)

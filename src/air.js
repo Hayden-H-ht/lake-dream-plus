@@ -28,7 +28,7 @@ export function atmosphere(lake){
  p.frustumCulled=false;p.name='风物'
  lake.fx.add(p)
  const rain=[],params=[]
- const dropCount=lake.quality===0?3300:7380
+ const dropCount=lake.quality===0?5200:11200
  for(let j=0;j<dropCount;j++){
     let pos=[r(-16,14),r(0,10),r(-13,12)],v=r(.76,1.21)
     rain.push(...pos,...pos);params.push(v,0,v,1)
@@ -51,10 +51,11 @@ export function atmosphere(lake){
    varying float opacity;
    void main(){
       gl_FragColor=vec4(.83,.907,.965,opacity);
-   }`,depthWrite:false,transparent:true})
+   }`,depthWrite:false,depthTest:false,transparent:true})
  const drizzle=new T.LineSegments(lines,rainMat)
  drizzle.name='骤雨'
  drizzle.frustumCulled=false
+ drizzle.renderOrder=80
  lake.fx.add(drizzle)
  lake.dynamic.push(()=>{drizzle.visible=u.rain.value>.012})
  lake.puff=(point,time,kind=0)=>{
